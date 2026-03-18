@@ -29,7 +29,7 @@ listings
 
 listing_images
     id
-    external_id
+    listing_id 
     image_url
 
 */
@@ -41,8 +41,8 @@ CREATE TABLE IF NOT EXISTS listings (
     title           TEXT,
     description     TEXT,
     property_type   VARCHAR(50),
-    listing_type    VARCHAR(50),
-    city            VARCHAR(50),
+    listing_type    VARCHAR(50) DEFAULT 'rent',
+    city            VARCHAR(50) DEFAULT 'SOFIA',
     neighbourhood   VARCHAR(200),
     price           DECIMAL(12,2), -- price on request allowed, so no NOT NULL
     currency        VARCHAR(50),
