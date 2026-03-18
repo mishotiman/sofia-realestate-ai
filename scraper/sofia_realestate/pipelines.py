@@ -1,13 +1,41 @@
-# Define your item pipelines here
-#
-# Don't forget to add your pipeline to the ITEM_PIPELINES setting
-# See: https://docs.scrapy.org/en/latest/topics/item-pipeline.html
+import psycopg2
+from dotenv import load_dotenv
+import os
 
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '..', '..', '.env'))
 
-# useful for handling different item types with a single interface
-from itemadapter import ItemAdapter
+class PostgresPipeline:
+    conn = None
+    cursor = None
+    
+    def open_spider(self, spider):
+        self.conn = psycopg2.connect(host = os.getenv("DB_HOST"), port = os.getenv("DB_PORT"), dbname = os.getenv("DB_NAME"), user = os.getenv("DB_USER"), password = os.getenv("DB_PASSWORD"))
+        self.cursor = self.conn.cursor()
 
+    def close_spider(self, spider):
+        self.cursor.close()
+        self.conn.close()
 
-class SofiaRealestatePipeline:
     def process_item(self, item, spider):
+        self.cursor.execute(
+            "INSERT INTO listings " 
+            "(external_id, url, title, description, property_type, " 
+            "neighbourhood, price, currency, area_sqm, floor, " 
+            "total_floors, rooms) " 
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", 
+            (item["external_id"],
+             item["url"],
+             item["title"],
+             item["description"],
+             item["property_type"],
+             item["neighbourhood"],
+             item["price"],
+             item["currency"],
+             item["area_sqm"],
+             item["floor"],
+             item["total_floors"],
+             item["rooms"])
+        )
+        self.conn.commit()
+        
         return item
