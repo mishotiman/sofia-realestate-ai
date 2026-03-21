@@ -17,7 +17,8 @@ class PostgresPipeline:
         self.conn.close()
 
     def process_item(self, item, spider):
-        self.cursor.execute(
+        try:
+            self.cursor.execute(
             "INSERT INTO listings " 
             "(external_id, url, title, description, property_type, " 
             "neighbourhood, price, currency, area_sqm, floor, " 
@@ -36,6 +37,9 @@ class PostgresPipeline:
              item["total_floors"],
              item["rooms"])
         )
-        self.conn.commit()
-        
+            self.conn.commit()
+        except Exception as e:
+            print(f"DATABASE ERROR: {e}")
+            self.conn.rollback()
+
         return item

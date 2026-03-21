@@ -35,7 +35,7 @@ listing_images
 */
 
 CREATE TABLE IF NOT EXISTS listings (
-    id              UUID PRIMARY KEY,
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     external_id     VARCHAR(100) UNIQUE NOT NULL,
     url             TEXT NOT NULL,
     title           TEXT,
