@@ -13,15 +13,18 @@ conn = psycopg2.connect(
     password=os.getenv("DB_PASSWORD")
 )
 cur = conn.cursor()
-cur.execute("SELECT external_id, description FROM listings LIMIT 5")
+cur.execute("SELECT id, description FROM listings")
 
 for row in cur.fetchall():
-    external_id, description = row
+    listing_id, description = row
     features = extract_features(description)
-    print(f"\nListing: {external_id}")
-    for key, value in features.items():
-        if value:
-            print(f"  {key}: {value}")
+    cur.execute(
+        "INSERT INTO nlp_features (listing_id, nearby_metro, nearby_university, is_furnished, has_balcony, heating_type, has_roommates," \
+        "nearby_supermarket, nearby_park, has_parking) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        (listing_id, features["nearby_metro"], features["nearby_university"], features["is_furnished"], features["has_balcony"], features["heating_type"], features["has_roommates"],
+         features["nearby_supermarket"], features["nearby_park"], features["has_parking"])
+    )
+    conn.commit()
 
 cur.close()
 conn.close()
