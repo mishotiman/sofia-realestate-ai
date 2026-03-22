@@ -58,7 +58,23 @@ CREATE TABLE IF NOT EXISTS listings (
 );
 
 CREATE TABLE IF NOT EXISTS listing_images (
-    id              UUID PRIMARY KEY,
-    listing_id      UUID NOT NULL REFERENCES listings(id) ON DELETE CASCADE, -- foreign key to listings(id)
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    listing_id      UUID UNIQUE NOT NULL REFERENCES listings(id) ON DELETE CASCADE, -- foreign key to listings(id)
     image_url       TEXT
+);
+
+CREATE TABLE IF NOT EXISTS nlp_features (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    listing_id          UUID UNIQUE NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+    -- 9 nlp_features
+    nearby_metro        BOOLEAN,
+    nearby_university   BOOLEAN,
+    is_furnished        BOOLEAN,
+    has_balcony         BOOLEAN,
+    heating_type        VARCHAR(50),
+    has_roommates       BOOLEAN,
+    nearby_supermarket  BOOLEAN,
+    nearby_park         BOOLEAN,
+    has_parking         BOOLEAN,
+    extracted_at        TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
