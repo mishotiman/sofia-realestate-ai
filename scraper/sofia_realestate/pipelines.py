@@ -23,7 +23,7 @@ class PostgresPipeline:
             "(external_id, url, title, description, property_type, " 
             "neighbourhood, price, currency, area_sqm, floor, " 
             "total_floors, rooms) " 
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", 
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id", 
             (item["external_id"],
              item["url"],
              item["title"],
@@ -36,8 +36,19 @@ class PostgresPipeline:
              item["floor"],
              item["total_floors"],
              item["rooms"])
-        )
+            )
+            listing_id = self.cursor.fetchone()[0]
+
+            if item.get("image_urls"):
+                for i_url in item["image_urls"]: # i_url is an image url
+                    self.cursor.execute(
+                        "INSERT INTO listing_images (listing_id, image_url) VALUES (%s, %s)",
+                        (listing_id,
+                        i_url)
+                    )
+
             self.conn.commit()
+
         except Exception as e:
             print(f"DATABASE ERROR: {e}")
             self.conn.rollback()

@@ -99,6 +99,17 @@ class ImotSpider(scrapy.Spider):
         except:
             neighbourhood = None
 
+        # images for listing_images table in database
+
+        try:
+            images_list = response.css("img[alt*='малка снимка']::attr(src)").getall() # gets all images for a listing
+            image_urls = []
+            for link in images_list:
+                image_urls.append("https:" + link)
+        except:
+            image_urls = None
+
+
         yield {
             "external_id": external_id,
             "url": url,
@@ -111,6 +122,7 @@ class ImotSpider(scrapy.Spider):
             "property_type": property_type,
             "rooms": rooms,
             "currency": currency,
-            "neighbourhood": neighbourhood
+            "neighbourhood": neighbourhood,
+            "image_urls": image_urls # yielding a list of images urls, needs extraction of each url for database storage
         }
 

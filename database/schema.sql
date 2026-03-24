@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS listings (
 
 CREATE TABLE IF NOT EXISTS listing_images (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    listing_id      UUID UNIQUE NOT NULL REFERENCES listings(id) ON DELETE CASCADE, -- foreign key to listings(id)
+    listing_id      UUID NOT NULL REFERENCES listings(id) ON DELETE CASCADE, -- foreign key to listings(id)
     image_url       TEXT
 );
 
