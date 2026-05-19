@@ -54,13 +54,16 @@ CREATE TABLE IF NOT EXISTS listings (
     construction    VARCHAR(50),
     scraped_at      TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at      TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    raw_html        TEXT
+    raw_html        TEXT,
+    is_active       BOOLEAN DEFAULT TRUE
 );
 
 CREATE TABLE IF NOT EXISTS listing_images (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     listing_id      UUID NOT NULL REFERENCES listings(id) ON DELETE CASCADE, -- foreign key to listings(id)
-    image_url       TEXT
+    image_url       TEXT,
+    image_type      VARCHAR(50),
+    confidence      DECIMAL(5,4)
 );
 
 CREATE TABLE IF NOT EXISTS nlp_features (
