@@ -1,6 +1,6 @@
 # Sofia Real Estate Price Intelligence Pipeline
 
-An end-to-end AI/ML pipeline that scrapes Bulgarian real estate listings from imot.bg, extracts structured features from free-text descriptions using NLP, classifies property photos with a fine-tuned deep learning model, and stores everything in a normalized PostgreSQL database.
+An end-to-end AI/ML pipeline that scrapes Bulgarian real estate listings from imot.bg, extracts structured features from free-text descriptions using NLP, classifies property photos with a fine-tuned deep learning model, stores everything in a normalized PostgreSQL database, and serves it all through a REST API + interactive dashboard.
 
 Built as a personal portfolio project to demonstrate full-stack data science skills — and to help me find a place to rent in Sofia.
 
@@ -11,6 +11,18 @@ Built as a personal portfolio project to demonstrate full-stack data science ski
 | **Data Pipeline** | Scrapy, PostgreSQL, Docker | Scrapes listings + photos from imot.bg, cleans data, stores in DB |
 | **NLP Module** | Python | Extracts 9 structured features from Bulgarian-language descriptions |
 | **CV Module** | PyTorch, ResNet18 | Classifies property photos into 5 categories using transfer learning |
+| **API + Dashboard** | FastAPI, Streamlit, Plotly | Exposes data via REST endpoints, interactive web dashboard |
+
+## Screenshots
+
+### Main Dashboard
+![Dashboard main view](docs/screenshots/dashboard_main.png)
+
+### Average Price Analysis
+![Price chart by neighbourhood](docs/screenshots/dashboard_chart.png)
+
+### Photo Gallery (with CV classification)
+![Photo gallery](docs/screenshots/dashboard_photos.png)
 
 ## Architecture
 
@@ -23,7 +35,12 @@ imot.bg ──► Scrapy Spider ──► PostgreSQL
        (Bulgarian text → 9 features)    (ResNet18 → 5 categories)
                 │                                  │
                 └─────────────► PostgreSQL ◄───────┘
-                              (enriched data)
+                                  │
+                                  ▼
+                          FastAPI (REST endpoints)
+                                  │
+                                  ▼
+                        Streamlit Dashboard (UI)
 ```
 
 ## Key Stats
@@ -32,6 +49,8 @@ imot.bg ──► Scrapy Spider ──► PostgreSQL
 - **624 property images** downloaded and processed
 - **9 NLP features** extracted from Bulgarian text (heating type, metro proximity, furnished, etc.)
 - **78% validation accuracy** on the image classifier using transfer learning with only 159 labeled training images
+- **5+ REST endpoints** serving listings, enriched data, and listing-specific images
+- **Interactive dashboard** with filters, charts, and photo gallery
 
 ## Tech Stack
 
@@ -39,7 +58,9 @@ imot.bg ──► Scrapy Spider ──► PostgreSQL
 - **Web Scraping:** Scrapy
 - **Database:** PostgreSQL (Docker)
 - **ML:** PyTorch, torchvision (ResNet18, transfer learning, data augmentation)
-- **Tooling:** Git, Docker Desktop, VS Code, Git Bash, python-dotenv, psycopg2
+- **Backend:** FastAPI, uvicorn, psycopg2
+- **Frontend:** Streamlit, Plotly
+- **Tooling:** Git, Docker Desktop, VS Code, Git Bash, python-dotenv
 
 ## Quick Start
 
@@ -57,7 +78,7 @@ cd sofia-realestate-ai
 
 # Create and activate virtual environment
 python -m venv venv
-source venv/Scripts/activate  # Windows: Git Bash
+source venv/Scripts/activate  # Windows Git Bash
 
 # Install dependencies
 pip install -r requirements.txt
@@ -99,7 +120,25 @@ python train.py
 python predict.py
 ```
 
-## 📁 Project Structure
+### Launch the API + Dashboard
+
+In **terminal 1** (FastAPI backend):
+
+```bash
+cd api
+uvicorn main:app --reload
+# Visit http://127.0.0.1:8000/docs for the interactive Swagger UI
+```
+
+In **terminal 2** (Streamlit dashboard):
+
+```bash
+cd api
+streamlit run dashboard.py
+# Opens http://localhost:8501 in your browser
+```
+
+## Project Structure
 
 ```
 sofia-realestate-ai/
@@ -119,6 +158,11 @@ sofia-realestate-ai/
 │   ├── download_images.py
 │   ├── train.py
 │   └── predict.py
+├── api/                  # FastAPI backend + Streamlit dashboard
+│   ├── main.py           # REST API
+│   ├── dashboard.py      # Interactive dashboard
+│   └── .streamlit/       # Theme config
+├── docs/                 # Screenshots and documentation
 ├── data/                 # (gitignored) scraped images + model files
 ├── requirements.txt
 └── README.md
@@ -130,17 +174,20 @@ sofia-realestate-ai/
 - **Web scraping at scale:** Handled anti-bot protections (User-Agent, rate limiting), missing fields with try/except, and pagination
 - **Transfer learning:** Improved model accuracy from 59% → 78% by adding data augmentation and freezing pretrained layers
 - **Hybrid NLP:** Used keyword extraction as a stepping stone toward training a future supervised classifier
+- **Backend development:** Built REST API endpoints with FastAPI, including path parameters and SQL JOIN queries
+- **Frontend development:** Created an interactive Streamlit dashboard with filters, charts, and photo galleries
 - **Production patterns:** Docker, .env-based secrets, structured logging, modular codebase
 
 ## Roadmap
 
 - [ ] Train a supervised NLP classifier using the keyword labels as ground truth
-- [ ] Build a FastAPI service + Streamlit dashboard (Component 4)
-- [ ] Deploy to cloud (AWS/GCP)
+- [ ] Mark expired listings with `is_active = false` via periodic re-checking
+- [ ] Deploy to cloud (AWS RDS + EC2 + S3)
+- [ ] Add CI/CD with GitHub Actions
 - [ ] Extend to other cities (Plovdiv, Varna)
 
 ## Author
 
-**Misho** — CS student at TU Eindhoven.
+**Michail Timanov** — CS Bachelor's student at TU Eindhoven.
 
-[GitHub](https://github.com/mishotiman) · Sofia, Bulgaria 🇧🇬
+[GitHub](https://github.com/mishotiman) · Sofia, Bulgaria
