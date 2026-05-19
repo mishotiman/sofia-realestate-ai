@@ -186,6 +186,10 @@ sofia-realestate-ai/
 - [ ] Add CI/CD with GitHub Actions
 - [ ] Extend to other cities (Plovdiv, Varna)
 
+## Acknowledgments
+
+This project was developed with **Claude Opus 4.6/4.7** (Anthropic) as an AI coding assistant. Claude served as a step-by-step guide and mentor — explaining concepts, reviewing code, suggesting fixes, and quizzing me throughout the build. Most of the code (80-90%) was written by hand following the assistant's guidance, with the goal of genuinely learning the underlying technologies rather than copy-pasting solutions.
+
 ## Author
 
 **Michail Timanov** — CS Bachelor's student at TU Eindhoven.
