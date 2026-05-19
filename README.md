@@ -178,7 +178,7 @@ sofia-realestate-ai/
 - **Frontend development:** Created an interactive Streamlit dashboard with filters, charts, and photo galleries
 - **Production patterns:** Docker, .env-based secrets, structured logging, modular codebase
 
-## Roadmap
+## Potential Next Steps
 
 - [ ] Train a supervised NLP classifier using the keyword labels as ground truth
 - [ ] Mark expired listings with `is_active = false` via periodic re-checking
